@@ -107,7 +107,7 @@ SPECIES_METADATA = [
 app = FastAPI(
     title="AquaAI - Fish Species Classifier",
     description="High-precision deep learning classifier for fish species identification (Vercel Serverless Ready)",
-    version="2.3.1",
+    version="2.3.3",
     redirect_slashes=False
 )
 
@@ -213,7 +213,7 @@ def root_check():
     interp = get_interpreter()
     return {
         "status": "AquaAI API Online",
-        "version": "2.3.1",
+        "version": "2.3.3",
         "model_loaded": interp is not None,
         "model_path": MODEL_PATH
     }
@@ -358,7 +358,9 @@ def get_statistics():
 
 @app.api_route("/{full_path:path}", methods=["GET", "POST", "PUT", "DELETE"])
 async def catch_all_router(request: Request, full_path: str):
-    path_str = f"{request.url.path}/{full_path}".lower()
+    # ดึง path จริงที่ส่งมาจาก vercel.json ผ่าน query param ?path=...
+    real_path = request.query_params.get("path", "")
+    path_str = f"{real_path}/{request.url.path}/{full_path}".lower()
 
     if "predict-sample" in path_str and request.method == "POST":
         body = await request.json()
@@ -385,7 +387,8 @@ async def catch_all_router(request: Request, full_path: str):
 
     return {
         "status": "AquaAI API Online",
-        "version": "2.3.2",
+        "version": "2.3.3",
+        "real_path": real_path,
         "requested_url": str(request.url),
         "full_path": full_path
     }
