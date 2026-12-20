@@ -358,7 +358,6 @@ def get_statistics():
 
 @app.api_route("/{full_path:path}", methods=["GET", "POST", "PUT", "DELETE"])
 async def catch_all_router(request: Request, full_path: str):
-    # ดึง path จริงที่ส่งมาจาก vercel.json ผ่าน query param ?path=...
     real_path = request.query_params.get("path", "")
     path_str = f"{real_path}/{request.url.path}/{full_path}".lower()
 
