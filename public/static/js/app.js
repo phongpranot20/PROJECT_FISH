@@ -33,36 +33,92 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-// Load Species Cards
+// Load Species Cards (Hardcoded fallback so images always show on Vercel)
 async function initSpecies() {
+  const grid = document.getElementById('speciesGrid');
+  if (!grid) return;
+
+  const fallbackSpecies = [
+    {
+      id: "goldfish",
+      name: "Goldfish",
+      scientific: "Carassius auratus",
+      family: "Cyprinidae",
+      image: "/images/goldfish.jpg",
+      sample_file: "goldfish.jpg"
+    },
+    {
+      id: "betta",
+      name: "Betta Fish",
+      scientific: "Betta splendens",
+      family: "Osphronemidae",
+      image: "/images/betta.jpg",
+      sample_file: "betta.jpg"
+    },
+    {
+      id: "cichlide",
+      name: "Cichlide",
+      scientific: "Cichlidae family",
+      family: "Cichlidae",
+      image: "/images/cichilde.jpg",
+      sample_file: "cichilde.jpg"
+    },
+    {
+      id: "koifish",
+      name: "Koi Fish",
+      scientific: "Cyprinus rubrofuscus",
+      family: "Cyprinidae",
+      image: "/images/koifish.jpg",
+      sample_file: "koifish.jpg"
+    },
+    {
+      id: "neontetra",
+      name: "Neon Tetra",
+      scientific: "Paracheirodon innesi",
+      family: "Characidae",
+      image: "/images/neontetra.jpg",
+      sample_file: "neontetra.jpg"
+    },
+    {
+      id: "angelfish",
+      name: "Angelfish",
+      scientific: "Pterophyllum",
+      family: "Cichlidae",
+      image: "/images/anglefish.jpg",
+      sample_file: "anglefish.jpg"
+    }
+  ];
+
+  let speciesList = fallbackSpecies;
   try {
     const res = await fetch('/api/species');
     const data = await res.json();
-    const grid = document.getElementById('speciesGrid');
-    if (!grid) return;
-    grid.innerHTML = '';
-
-    data.species.forEach(sp => {
-      const card = document.createElement('div');
-      card.className = 'species-card';
-      card.innerHTML = `
-        <div class="species-img-wrapper">
-          <img src="${sp.image}" alt="${sp.name}" class="species-img" onerror="this.src='https://images.unsplash.com/photo-1522069169874-c58ec4b76be5?w=400'">
-          <span class="species-badge">${sp.family}</span>
-        </div>
-        <div class="species-info">
-          <div class="species-name">${sp.name}</div>
-          <div class="species-sci">${sp.scientific}</div>
-          <button type="button" class="btn-sample" onclick="runSampleInference('${sp.sample_file}')">
-            <span>⚡ Test Sample</span>
-          </button>
-        </div>
-      `;
-      grid.appendChild(card);
-    });
+    if (data && Array.isArray(data.species) && data.species.length > 0) {
+      speciesList = data.species;
+    }
   } catch (err) {
-    console.error("Failed to load species:", err);
+    console.warn("Using fallback species list:", err);
   }
+
+  grid.innerHTML = '';
+  speciesList.forEach(sp => {
+    const card = document.createElement('div');
+    card.className = 'species-card';
+    card.innerHTML = `
+      <div class="species-img-wrapper">
+        <img src="${sp.image}" alt="${sp.name}" class="species-img" onerror="this.src='https://images.unsplash.com/photo-1522069169874-c58ec4b76be5?w=400'">
+        <span class="species-badge">${sp.family}</span>
+      </div>
+      <div class="species-info">
+        <div class="species-name">${sp.name}</div>
+        <div class="species-sci">${sp.scientific}</div>
+        <button type="button" class="btn-sample" onclick="runSampleInference('${sp.sample_file}')">
+          <span>⚡ Test Sample</span>
+        </button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
 }
 
 // Check Model Status
